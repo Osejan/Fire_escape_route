@@ -1,0 +1,289 @@
+[
+    {
+        "id": "inject1",
+        "type": "inject",
+        "z": "a618bd80a61266d9",
+        "name": "Fetch Temp",
+        "props": [],
+        "repeat": "10",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "5",
+        "topic": "",
+        "x": 350,
+        "y": 140,
+        "wires": [
+            [
+                "http1"
+            ]
+        ]
+    },
+    {
+        "id": "http1",
+        "type": "http request",
+        "z": "a618bd80a61266d9",
+        "name": "GET Temp V2",
+        "method": "GET",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "https://blynk.cloud/external/api/get?token=hOLXbDCXf5FEBs6yaaQe3eAl-a78clEB&dataStreamId=3",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 530,
+        "y": 140,
+        "wires": [
+            [
+                "function1"
+            ]
+        ]
+    },
+    {
+        "id": "function1",
+        "type": "function",
+        "z": "a618bd80a61266d9",
+        "name": "Convert to Number",
+        "func": "msg.payload = parseFloat(msg.payload);\nreturn msg;",
+        "outputs": 1,
+        "x": 730,
+        "y": 140,
+        "wires": [
+            [
+                "gauge1"
+            ]
+        ]
+    },
+    {
+        "id": "gauge1",
+        "type": "ui_gauge",
+        "z": "a618bd80a61266d9",
+        "name": "Temperature",
+        "group": "room_status",
+        "order": 2,
+        "width": "0",
+        "height": "0",
+        "gtype": "gage",
+        "title": "Temperature (°C)",
+        "label": "°C",
+        "format": "{{value}}",
+        "min": 0,
+        "max": 100,
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 930,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "87e602432b0e0aa7",
+        "type": "http request",
+        "z": "a618bd80a61266d9",
+        "name": "Get Flame 1 (Room 1)",
+        "method": "GET",
+        "ret": "obj",
+        "url": "https://blynk.cloud/external/api/get?token=hOLXbDCXf5FEBs6yaaQe3eAl-a78clEB&dataStreamId=6",
+        "persist": false,
+        "x": 540,
+        "y": 240,
+        "wires": [
+            [
+                "5de339310bf6c22c"
+            ]
+        ]
+    },
+    {
+        "id": "5de339310bf6c22c",
+        "type": "function",
+        "z": "a618bd80a61266d9",
+        "name": "Store Flame 1",
+        "func": "flow.set(\"flame1\", msg.payload);\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "x": 840,
+        "y": 240,
+        "wires": [
+            [
+                "13eda0457b4309e4"
+            ]
+        ]
+    },
+    {
+        "id": "13eda0457b4309e4",
+        "type": "http request",
+        "z": "a618bd80a61266d9",
+        "name": "Get Flame 2 (Room 2)",
+        "method": "GET",
+        "ret": "obj",
+        "url": "https://blynk.cloud/external/api/get?token=hOLXbDCXf5FEBs6yaaQe3eAl-a78clEB&dataStreamId=2",
+        "persist": false,
+        "x": 640,
+        "y": 300,
+        "wires": [
+            [
+                "cfd878bed0310a95"
+            ]
+        ]
+    },
+    {
+        "id": "cfd878bed0310a95",
+        "type": "function",
+        "z": "a618bd80a61266d9",
+        "name": "Prepare Flame Data",
+        "func": "// Get both flames\nlet r1 = parseInt(flow.get(\"flame1\")) === 1;\nlet r2 = parseInt(msg.payload) === 1;\n\nmsg.payload = {\n    room1: r1,\n    room2: r2,\n    door1: r1 ? \"unsafe\" : \"safe\",\n    door2: r2 ? \"unsafe\" : \"safe\",\n    general: (!r1 && !r2) ? \"safe\" : \"unsafe\"\n};\n\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "x": 860,
+        "y": 300,
+        "wires": [
+            [
+                "28850fe38bce685e",
+                "f05a80b8359d1da1",
+                "4d9351def996cdb4"
+            ]
+        ]
+    },
+    {
+        "id": "28850fe38bce685e",
+        "type": "ui_text",
+        "z": "a618bd80a61266d9",
+        "group": "room1_group",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "Room 1",
+        "label": "Room 1",
+        "format": "{{msg.payload.room1 ? '🔥 Flame Detected' : '✅ Safe'}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": "",
+        "color": "#000000",
+        "x": 1100,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "f05a80b8359d1da1",
+        "type": "ui_text",
+        "z": "a618bd80a61266d9",
+        "group": "room2_group",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "name": "Room 2",
+        "label": "Room 2",
+        "format": "{{msg.payload.room2 ? '🔥 Flame Detected' : '✅ Safe'}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": "",
+        "color": "#000000",
+        "x": 1100,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "4d9351def996cdb4",
+        "type": "ui_template",
+        "z": "a618bd80a61266d9",
+        "group": "171076c1d22ea02f",
+        "name": "Heatmap View",
+        "order": 3,
+        "width": "0",
+        "height": "0",
+        "format": "<canvas id=\"heatmapCanvas\" width=\"600\" height=\"350\" style=\"border:1px solid #ccc; border-radius: 10px;\"></canvas>\n\n<script>\n  (function(scope) {\n  const canvas = document.getElementById('heatmapCanvas');\n  const ctx = canvas.getContext('2d');\n\n  const drawDottedRect = (x, y, width, height) => {\n    ctx.strokeStyle = \"#888\";\n    ctx.setLineDash([4, 4]);\n    ctx.strokeRect(x, y, width, height);\n    ctx.setLineDash([]);\n  };\n\n  const drawHeat = (x, y) => {\n    const radius = 60;\n    const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);\n    gradient.addColorStop(0, 'rgba(255,0,0,0.6)');\n    gradient.addColorStop(0.3, 'rgba(255,165,0,0.4)');\n    gradient.addColorStop(0.6, 'rgba(255,255,0,0.2)');\n    gradient.addColorStop(1, 'rgba(0,0,0,0)');\n    ctx.fillStyle = gradient;\n    ctx.beginPath();\n    ctx.arc(x, y, radius, 0, 2 * Math.PI);\n    ctx.fill();\n  };\n\n  const drawVerticalDoor = (x, y, height, isSafe, label, isLeft) => {\n    ctx.fillStyle = isSafe ? 'green' : 'red';\n    const doorWidth = 10;\n    const offset = isLeft ? -doorWidth : 0;\n    ctx.fillRect(x + offset, y - height / 2, doorWidth, height);\n\n    ctx.font = \"12px Arial\";\n    ctx.fillStyle = \"#000\";\n    ctx.textAlign = isLeft ? \"right\" : \"left\";\n    ctx.fillText(label, x + offset + (isLeft ? -5 : 15), y + 4);\n  };\n\n  const drawHorizontalDoor = (x, y, width, isSafe, label) => {\n    ctx.fillStyle = isSafe ? 'green' : 'red';\n    const doorHeight = 10;\n    ctx.fillRect(x - width / 2, y, width, doorHeight);\n\n    ctx.font = \"12px Arial\";\n    ctx.fillStyle = \"#000\";\n    ctx.textAlign = \"center\";\n    ctx.fillText(label, x, y + 24);\n  };\n\n  const renderLayout = (data) => {\n    ctx.clearRect(0, 0, canvas.width, canvas.height);\n    ctx.fillStyle = \"#f8fdff\";\n    ctx.fillRect(0, 0, canvas.width, canvas.height);\n\n    const roomWidth = 160;\n    const roomHeight = 100;\n    const room1X = 100;\n    const room2X = 340;\n    const roomY = 80;\n\n    // Draw Room 1\n    drawDottedRect(room1X, roomY, roomWidth, roomHeight);\n    ctx.font = \"14px Arial\";\n    ctx.fillStyle = \"#000\";\n    ctx.fillText(\"Room 1\", room1X + roomWidth / 2, roomY - 10);\n    if (data.room1) drawHeat(room1X + roomWidth / 2, roomY + roomHeight / 2);\n    drawVerticalDoor(room1X, roomY + roomHeight / 2, 40, data.door1 === 'safe', \"Door 1\", true);\n\n    // Draw Room 2\n    drawDottedRect(room2X, roomY, roomWidth, roomHeight);\n    ctx.fillText(\"Room 2\", room2X + roomWidth / 2, roomY - 10);\n    if (data.room2) drawHeat(room2X + roomWidth / 2, roomY + roomHeight / 2);\n    drawVerticalDoor(room2X + roomWidth, roomY + roomHeight / 2, 40, data.door2 === 'safe', \"Door 2\", false);\n\n    // Draw main exit door\n    drawHorizontalDoor(300, roomY + roomHeight + 80, 40, data.general === 'safe', \"Main Door\");\n  };\n\n  scope.$watch('msg', function(msg) {\n    if (!msg || !msg.payload) return;\n    renderLayout({\n      room1: msg.payload.room1 === true,\n      room2: msg.payload.room2 === true,\n      door1: msg.payload.door1 || \"unsafe\",\n      door2: msg.payload.door2 || \"unsafe\",\n      general: msg.payload.general || \"unsafe\"\n    });\n  });\n})(scope);\n</script>\n\n",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 1100,
+        "y": 380,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "c8fc6c5ce96cfc50",
+        "type": "inject",
+        "z": "a618bd80a61266d9",
+        "name": "Fetch Temp",
+        "props": [],
+        "repeat": "1",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "0.5",
+        "topic": "",
+        "x": 330,
+        "y": 240,
+        "wires": [
+            [
+                "87e602432b0e0aa7"
+            ]
+        ]
+    },
+    {
+        "id": "room_status",
+        "type": "ui_group",
+        "name": "Room Status",
+        "tab": "main_tab",
+        "order": 1,
+        "disp": true,
+        "width": 6
+    },
+    {
+        "id": "room1_group",
+        "type": "ui_group",
+        "name": "Room 1",
+        "tab": "main_tab",
+        "order": 1,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "room2_group",
+        "type": "ui_group",
+        "name": "Room 2",
+        "tab": "main_tab",
+        "order": 2,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "171076c1d22ea02f",
+        "type": "ui_group",
+        "name": "room_heatmap_group",
+        "tab": "main_tab",
+        "order": 2,
+        "disp": true,
+        "width": "11",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "main_tab",
+        "type": "ui_tab",
+        "name": "Fire Monitor",
+        "icon": "dashboard",
+        "order": 1,
+        "disabled": false,
+        "hidden": false
+    }
+]
